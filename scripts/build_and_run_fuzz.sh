@@ -6,7 +6,7 @@ set -euo pipefail
 #   seconds  fuzzing time per target, 60 by default
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Library lives in <tests_dir>/PUTM_EV_TEST_LIBRARY/scripts, TESTS_DIR env overrides it
+# Library lives in <tests_dir>/PUTM_EV_TESTING_LIBRARY/scripts, TESTS_DIR env overrides it
 TESTS_DIR="$(cd "${TESTS_DIR:-${SCRIPT_DIR}/../..}" && pwd)"
 if [[ ! -f "${TESTS_DIR}/CMakeLists.txt" ]]; then
   echo "error: no CMakeLists.txt in ${TESTS_DIR}, set TESTS_DIR" >&2

@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
 
-# PUTM_EV_TEST_LIBRARY: shared host test infrastructure (GoogleTest, libFuzzer).
+# PUTM_EV_TESTING_LIBRARY: shared host test infrastructure (GoogleTest, libFuzzer).
 # Usage from a project's tests/CMakeLists.txt:
-#   add_subdirectory(PUTM_EV_TEST_LIBRARY)
+#   add_subdirectory(PUTM_EV_TESTING_LIBRARY)
 #   putm_test_setup()
 
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/PutmTest.cmake)
