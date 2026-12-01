@@ -32,10 +32,12 @@ putm_add_fuzz_library(app_fuzz
   SOURCES
     ../Core/Src/app.cpp
   INCLUDES
-    ../Core/Inc)
+    ../Core/Inc
+)
 putm_add_fuzzer(app
   LIBS
-    app_fuzz)   # fuzz/app/fuzz_app.cpp + fuzz/app/corpus/
+    app_fuzz  # fuzz/app/fuzz_app.cpp + fuzz/app/corpus/
+)
 ```
 
 Run scripts directly from the submodule (they use the parent of `PUTM_EV_TESTING_LIBRARY/`
