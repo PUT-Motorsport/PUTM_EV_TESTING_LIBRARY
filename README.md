@@ -66,3 +66,40 @@ as tests directory, `TESTS_DIR=<dir>` overrides it):
 ## Fuzz helpers (`#include <putm_test/fuzz_helpers.hpp>`)
 - `putm_test::ByteReader` – little-endian `read_u8/u16/u32` over fuzzer input, returns `false` when input ends.
 - `PUTM_FUZZ_CHECK(cond, fmt, ...)` – on failure prints `Invariant violated: <message>` and traps, so libFuzzer saves the input as a crash.
+
+## STM32 HAL mock (target `putm_hal_mock`)
+gmock of the HAL functions used by application code: tick, GPIO and SPI. It provides
+`stm32<family>xx_hal.h` (f0, f1, f3, f4, f7, g0, g4, h7, l4) with the needed types,
+`GPIO_PIN_*` and ports `GPIOA`..`GPIOF`, so the project's generated `main.h` and hardware
+wrappers compile unchanged. Built only when linked.
+
+```cmake
+putm_add_unit_test(test_wrappers
+  SOURCES unit/test_wrappers.cpp
+  LIBS putm_hal_mock
+  INCLUDES ../Core/Inc ../Core/Inc/wrappers
+)
+```
+```cpp
+#include "main.h"
+#include <putm_test/hal_mock.hpp>
+using namespace ::testing;
+
+SPI_HandleTypeDef hspi1{};  // handles from generated spi.c are not compiled on host
+
+TEST(Wrappers, Transfer) {
+  NiceMock<putm_test::HalMock> hal;  // all HAL calls go here while it exists
+  ON_CALL(hal, HAL_GetTick()).WillByDefault(Return(100));
+  EXPECT_CALL(hal, HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET));
+  std::array<uint8_t, 2> rx{0x11, 0x22};
+  EXPECT_CALL(hal, HAL_SPI_TransmitReceive(&hspi1, _, _, 2, _))
+      .WillOnce(DoAll(SetArrayArgument<2>(rx.begin(), rx.end()), Return(HAL_OK)));
+  ...
+}
+```
+
+Mocked: `HAL_GetTick`, `HAL_Delay`, `HAL_GPIO_ReadPin`, `HAL_GPIO_WritePin`,
+`HAL_GPIO_TogglePin`, `HAL_SPI_Transmit`, `HAL_SPI_Receive`, `HAL_SPI_TransmitReceive` and
+`Error_Handler()` (declared in generated `main.h`). Unconfigured calls return defaults
+(`0`, `GPIO_PIN_RESET`, `HAL_OK`). A HAL call without a `HalMock` fails the test. Peripheral
+init/MSP functions are not provided: generated `gpio.c`, `spi.c` etc. are not compiled on host.
