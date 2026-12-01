@@ -19,13 +19,23 @@ putm_test_setup()
 
 # Unit tests (GoogleTest + gmock); mocks/ shadows hardware wrappers of app.cpp
 putm_add_unit_test(test_app
-  SOURCES test_app.cpp ../Core/Src/app.cpp
-  INCLUDES mocks ../Core/Inc
+  SOURCES
+    test_app.cpp
+    ../Core/Src/app.cpp
+  INCLUDES
+    mocks
+    ../Core/Inc
 )
 
 # Fuzz tests (only with -DPUTM_BUILD_FUZZERS=ON and clang)
-putm_add_fuzz_library(app_fuzz SOURCES ../Core/Src/app.cpp INCLUDES ../Core/Inc)
-putm_add_fuzzer(app LIBS app_fuzz)   # fuzz/app/fuzz_app.cpp + fuzz/app/corpus/
+putm_add_fuzz_library(app_fuzz
+  SOURCES
+    ../Core/Src/app.cpp
+  INCLUDES
+    ../Core/Inc)
+putm_add_fuzzer(app
+  LIBS
+    app_fuzz)   # fuzz/app/fuzz_app.cpp + fuzz/app/corpus/
 ```
 
 Run scripts directly from the submodule (they use the parent of `PUTM_EV_TESTING_LIBRARY/`
