@@ -30,6 +30,17 @@ macro(putm_test_setup)
     add_custom_target(putm_fuzzers)
   endif()
 
+  # ASan + UBSan for unit tests; any finding fails the test. implicit-conversion
+  # (truncation, sign change) is clang-only.
+  option(PUTM_SANITIZE "Build unit tests with ASan and UBSan" ON)
+  set(PUTM_SANITIZE_FLAGS -fno-omit-frame-pointer -fsanitize=address,undefined)
+  set(PUTM_SANITIZE_NO_RECOVER -fno-sanitize-recover=undefined)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    list(APPEND PUTM_SANITIZE_FLAGS -fsanitize=implicit-conversion)
+    set(PUTM_SANITIZE_NO_RECOVER -fno-sanitize-recover=undefined,implicit-conversion)
+  endif()
+  list(APPEND PUTM_SANITIZE_FLAGS ${PUTM_SANITIZE_NO_RECOVER})
+
   set(PUTM_FUZZ_COMPILE_FLAGS
     -O1 -g -fno-omit-frame-pointer
     -fsanitize=fuzzer-no-link,address,undefined,implicit-conversion
@@ -42,7 +53,9 @@ endmacro()
 
 # GoogleTest executable linked with gtest_main and gmock, tests registered in ctest.
 #   putm_add_unit_test(<name> SOURCES <src>... [LIBS <lib>...] [INCLUDES <dir>...])
-# Relative paths are resolved against the calling CMakeLists.txt.
+# Relative paths are resolved against the calling CMakeLists.txt. With PUTM_SANITIZE
+# the sources are built with sanitizers; LIBS are not, build them with
+# PUTM_SANITIZE_FLAGS yourself or pass their sources in SOURCES.
 function(putm_add_unit_test name)
   cmake_parse_arguments(ARG "" "" "SOURCES;LIBS;INCLUDES" ${ARGN})
   if(NOT ARG_SOURCES)
@@ -52,6 +65,10 @@ function(putm_add_unit_test name)
   add_executable(${name} ${ARG_SOURCES})
   target_link_libraries(${name} PRIVATE GTest::gtest_main GTest::gmock ${ARG_LIBS})
   target_include_directories(${name} PRIVATE ${ARG_INCLUDES})
+  if(PUTM_SANITIZE)
+    target_compile_options(${name} PRIVATE ${PUTM_SANITIZE_FLAGS})
+    target_link_options(${name} PRIVATE ${PUTM_SANITIZE_FLAGS})
+  endif()
   gtest_discover_tests(${name})
 endfunction()
 

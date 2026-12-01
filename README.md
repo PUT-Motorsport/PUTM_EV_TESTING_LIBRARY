@@ -50,8 +50,8 @@ as tests directory, `TESTS_DIR=<dir>` overrides it):
 ## CMake API
 | Function | Description |
 |---|---|
-| `putm_test_setup()` | C++20, `enable_testing()`, GoogleTest via FetchContent, `include(GoogleTest)`, option `PUTM_BUILD_FUZZERS` (OFF by default, forced OFF without clang; when ON adds target `putm_fuzzers` building all fuzzers), `PUTM_FUZZ_COMPILE_FLAGS` / `PUTM_FUZZ_LINK_FLAGS` |
-| `putm_add_unit_test(<name> SOURCES ... [LIBS ...] [INCLUDES ...])` | GoogleTest executable linked with `GTest::gtest_main` and `GTest::gmock`, tests registered via `gtest_discover_tests` |
+| `putm_test_setup()` | C++20, `enable_testing()`, GoogleTest via FetchContent, `include(GoogleTest)`, option `PUTM_BUILD_FUZZERS` (OFF by default, forced OFF without clang; when ON adds target `putm_fuzzers` building all fuzzers), option `PUTM_SANITIZE` (ON by default), `PUTM_SANITIZE_FLAGS`, `PUTM_FUZZ_COMPILE_FLAGS` / `PUTM_FUZZ_LINK_FLAGS` |
+| `putm_add_unit_test(<name> SOURCES ... [LIBS ...] [INCLUDES ...])` | GoogleTest executable linked with `GTest::gtest_main` and `GTest::gmock`, tests registered via `gtest_discover_tests`. With `PUTM_SANITIZE` its `SOURCES` are built with ASan + UBSan (+ `implicit-conversion` on clang) and any finding fails the test; `LIBS` are not instrumented, so put production sources in `SOURCES` or add `PUTM_SANITIZE_FLAGS` to the library. Disable with `-DPUTM_SANITIZE=OFF` |
 | `putm_add_fuzz_library(<name> SOURCES ... [INCLUDES ...] [LIBS ...])` | Static library of production code with fuzz instrumentation. No-op unless `PUTM_BUILD_FUZZERS` |
 | `putm_add_fuzzer(<name> [LIBS ...] [INCLUDES ...] [DIR <root>])` | Executable `fuzz_<name>` from `<root>/<name>/fuzz_<name>.cpp` (`<root>` defaults to `fuzz/`), plus ctest `fuzz_<name>_corpus` replaying `<root>/<name>/corpus` if present, added to `putm_fuzzers`. No-op unless `PUTM_BUILD_FUZZERS` |
 
